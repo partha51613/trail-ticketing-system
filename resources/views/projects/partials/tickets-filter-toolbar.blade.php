@@ -55,10 +55,9 @@
                     class="select-field w-auto bg-gray-50 py-1.5 pl-3 text-xs dark:bg-slate-800"
                 >
                     <option value="">{{ __('All Statuses') }}</option>
-                    <option value="new">{{ __('New') }}</option>
-                    <option value="in_progress">{{ __('In Progress') }}</option>
-                    <option value="waiting">{{ __('Waiting') }}</option>
-                    <option value="blocked">{{ __('Blocked') }}</option>
+                    @foreach (\App\Enums\TicketStatus::options(includeClosed: false) as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
                 </select>
             @endif
 
@@ -68,10 +67,9 @@
                 class="select-field w-auto bg-gray-50 py-1.5 pl-3 text-xs dark:bg-slate-800"
             >
                 <option value="">{{ __('All Priorities') }}</option>
-                <option value="urgent">{{ __('Urgent') }}</option>
-                <option value="high">{{ __('High') }}</option>
-                <option value="medium">{{ __('Medium') }}</option>
-                <option value="low">{{ __('Low') }}</option>
+                @foreach (\App\Enums\TicketPriority::options(descending: true) as $value => $label)
+                    <option value="{{ $value }}">{{ $label }}</option>
+                @endforeach
             </select>
         </div>
     </div>

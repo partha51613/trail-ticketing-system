@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ProjectStatus;
+use App\Enums\TicketPriority;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,9 +33,9 @@ class StoreTicketRequest extends FormRequest
             'project_id' => [
                 'required',
                 'integer',
-                Rule::exists('projects', 'id')->whereNull('deleted_at')->where(fn ($q) => $q->where('status', '!=', 'closed')),
+                Rule::exists('projects', 'id')->whereNull('deleted_at')->where(fn ($q) => $q->where('status', '!=', ProjectStatus::Closed->value)),
             ],
-            'priority' => ['required', 'string', Rule::in(['low', 'medium', 'high', 'urgent'])],
+            'priority' => ['required', 'string', Rule::enum(TicketPriority::class)],
             'due_date' => ['nullable', 'date', 'date_format:Y-m-d'],
             'assigned_to_id' => [
                 'nullable',

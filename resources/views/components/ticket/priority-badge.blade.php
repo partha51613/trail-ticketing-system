@@ -6,15 +6,11 @@
 
 @php
     $normalizedPriority = strtolower(trim((string) $priority));
+    $enum = \App\Enums\TicketPriority::tryFrom($normalizedPriority);
 
-    $colorClasses = match ($normalizedPriority) {
-        'urgent' => 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/50',
-        'high' => 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/50',
-        'medium'
-            => 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50',
-        'low' => 'text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700',
-        default => 'text-gray-600 dark:text-slate-300 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700',
-    };
+    $colorClasses =
+        $enum?->badgeClasses() ??
+        'text-gray-600 dark:text-slate-300 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700';
 
     $sizeClasses = match ($size) {
         'sm' => 'px-2 py-0.5 text-[11px] rounded-md gap-1',
@@ -23,7 +19,7 @@
         default => 'px-2 py-0.5 text-xs rounded-md gap-1',
     };
 
-    $label = ucfirst($normalizedPriority);
+    $label = $enum?->label() ?? ucfirst($normalizedPriority);
 @endphp
 
 <span

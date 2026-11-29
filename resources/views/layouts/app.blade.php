@@ -49,18 +49,7 @@
 
 <body
     class="bg-gray-50/70 font-sans text-gray-900 antialiased dark:bg-slate-950 dark:text-slate-100"
-    x-data="{
-        sidebarOpen: localStorage.getItem('sidebarOpen') !== 'false',
-        toggleSidebar() {
-            this.sidebarOpen = !this.sidebarOpen;
-            localStorage.setItem('sidebarOpen', this.sidebarOpen);
-            if (this.sidebarOpen) {
-                document.documentElement.classList.remove('sidebar-collapsed');
-            } else {
-                document.documentElement.classList.add('sidebar-collapsed');
-            }
-        },
-    }"
+    x-data="appLayout()"
 >
     <div class="flex min-h-screen">
         <!-- Persistent Push-Sidebar -->
@@ -103,13 +92,7 @@
                         <!-- Dark Mode Toggle Button -->
                         <button
                             type="button"
-                            @click="
-                                document.documentElement.classList.toggle('dark');
-                                localStorage.setItem(
-                                    'theme',
-                                    document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-                                );
-                            "
+                            @click="toggleTheme()"
                             class="rounded-xl p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-amber-400"
                             title="{{ __('Toggle Dark Mode') }}"
                         >

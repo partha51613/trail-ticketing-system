@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -33,9 +34,24 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin->value;
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === UserRole::Manager->value;
+    }
+
+    public function roleEnum(): ?UserRole
+    {
+        return UserRole::tryFrom((string) $this->role);
+    }
+
     public function managesProject(int|string|Project $project): bool
     {
-        if ($this->role !== 'manager') {
+        if (! $this->isManager()) {
             return false;
         }
 

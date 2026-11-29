@@ -33,11 +33,9 @@
                     x-model="selectedStatus"
                     class="select-field bg-gray-50/70 py-2 text-xs font-medium dark:bg-slate-800"
                 >
-                    <option value="new">{{ __('New') }}</option>
-                    <option value="in_progress">{{ __('In Progress') }}</option>
-                    <option value="waiting">{{ __('Waiting') }}</option>
-                    <option value="blocked">{{ __('Blocked') }}</option>
-                    <option value="closed">{{ __('Closed') }}</option>
+                    @foreach (\App\Enums\TicketStatus::options() as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
                 </select>
             </div>
 

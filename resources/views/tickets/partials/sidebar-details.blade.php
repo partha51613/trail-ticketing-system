@@ -43,10 +43,9 @@
                             x-model="selectedPriority"
                             class="select-field flex-1 bg-gray-50/70 py-2 text-xs font-medium dark:bg-slate-800"
                         >
-                            <option value="low">{{ __('Low') }}</option>
-                            <option value="medium">{{ __('Medium') }}</option>
-                            <option value="high">{{ __('High') }}</option>
-                            <option value="urgent">{{ __('Urgent') }}</option>
+                            @foreach (\App\Enums\TicketPriority::options() as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
                         </select>
                         <button
                             type="button"

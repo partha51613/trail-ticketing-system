@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TicketStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -34,9 +35,9 @@ class TransitionTicketStatusRequest extends FormRequest
             'status' => [
                 'required',
                 'string',
-                Rule::in(['new', 'in_progress', 'waiting', 'blocked', 'closed']),
+                Rule::enum(TicketStatus::class),
             ],
-            'comment' => ['required_if:status,blocked', 'nullable', 'string'],
+            'comment' => ['required_if:status,'.TicketStatus::Blocked->value, 'nullable', 'string'],
         ];
     }
 }

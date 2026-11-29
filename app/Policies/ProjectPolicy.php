@@ -28,7 +28,7 @@ class ProjectPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 
     /**
@@ -40,7 +40,7 @@ class ProjectPolicy
             return false;
         }
 
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 
     /**
@@ -52,7 +52,7 @@ class ProjectPolicy
             return false;
         }
 
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 
     /**
@@ -60,7 +60,7 @@ class ProjectPolicy
      */
     public function delete(User $user, Project $project): bool
     {
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 
     /**
@@ -68,7 +68,7 @@ class ProjectPolicy
      */
     public function restore(User $user, Project $project): bool
     {
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 
     /**
@@ -76,6 +76,6 @@ class ProjectPolicy
      */
     public function forceDelete(User $user, Project $project): bool
     {
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 }

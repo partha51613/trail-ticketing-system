@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,16 @@ class TicketActivityLog extends Model
         'new_value',
     ];
 
+    /**
+     * Preloaded name maps to avoid N+1 queries when formatting activity logs.
+     *
+     * @var array{users: array<int|string, string>, projects: array<int|string, string>}
+     */
+    protected array $lookupMaps = [
+        'users' => [],
+        'projects' => [],
+    ];
+
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class)->withTrashed();
@@ -28,6 +40,57 @@ class TicketActivityLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    /**
+     * Preload user and project names for a collection of activity logs in two batch queries.
+     */
+    public static function preloadLookups(iterable $logs): void
+    {
+        $logItems = collect($logs);
+        if ($logItems->isEmpty()) {
+            return;
+        }
+
+        $userIds = $logItems
+            ->where('field_changed', 'assigned_to_id')
+            ->flatMap(fn (self $log) => [$log->old_value, $log->new_value])
+            ->filter(fn ($id) => is_numeric($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        $projectIds = $logItems
+            ->where('field_changed', 'project_id')
+            ->flatMap(fn (self $log) => [$log->old_value, $log->new_value])
+            ->filter(fn ($id) => is_numeric($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        $users = $userIds->isNotEmpty()
+            ? User::withTrashed()->whereIn('id', $userIds)->pluck('name', 'id')->all()
+            : [];
+
+        $projects = $projectIds->isNotEmpty()
+            ? Project::withTrashed()->whereIn('id', $projectIds)->pluck('name', 'id')->all()
+            : [];
+
+        foreach ($logItems as $log) {
+            $log->setLookupMaps($users, $projects);
+        }
+    }
+
+    /**
+     * @param  array<int|string, string>  $users
+     * @param  array<int|string, string>  $projects
+     */
+    public function setLookupMaps(array $users, array $projects): void
+    {
+        $this->lookupMaps = [
+            'users' => $users,
+            'projects' => $projects,
+        ];
     }
 
     public function getFormattedFieldAttribute(): string
@@ -56,23 +119,33 @@ class TicketActivityLog extends Model
         }
 
         if ($this->field_changed === 'assigned_to_id') {
-            return User::withTrashed()->find($value)?->name ?? "User #{$value}";
+            $name = $this->lookupMaps['users'][(int) $value]
+                ?? User::withTrashed()->find($value)?->name;
+
+            return $name ?? "User #{$value}";
         }
 
         if ($this->field_changed === 'project_id') {
-            return Project::withTrashed()->find($value)?->name ?? "Project #{$value}";
+            $name = $this->lookupMaps['projects'][(int) $value]
+                ?? Project::withTrashed()->find($value)?->name;
+
+            return $name ?? "Project #{$value}";
         }
 
         if ($this->field_changed === 'due_date') {
             try {
-                return Carbon::parse($value)->timezone('Asia/Kolkata')->format('d M Y');
+                return Carbon::parse($value)->timezone(config('app.timezone'))->format('d M Y');
             } catch (\Throwable) {
                 return $value;
             }
         }
 
-        if ($this->field_changed === 'status' || $this->field_changed === 'priority') {
-            return ucwords(str_replace('_', ' ', $value));
+        if ($this->field_changed === 'status') {
+            return TicketStatus::tryFrom($value)?->label() ?? ucwords(str_replace('_', ' ', $value));
+        }
+
+        if ($this->field_changed === 'priority') {
+            return TicketPriority::tryFrom($value)?->label() ?? ucwords(str_replace('_', ' ', $value));
         }
 
         return $value;

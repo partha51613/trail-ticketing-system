@@ -1,10 +1,62 @@
+@php
+    $navGroups = [
+        __('Overview') => [
+            [
+                'label' => __('Dashboard'),
+                'route' => route('dashboard'),
+                'icon' => 'heroicon-o-squares-2x2',
+                'active' => request()->routeIs('dashboard'),
+            ],
+            [
+                'label' => __('Projects'),
+                'route' => route('projects.index'),
+                'icon' => 'heroicon-o-folder',
+                'active' => request()->routeIs('projects.*'),
+            ],
+            [
+                'label' => __('All Tickets'),
+                'route' => route('tickets.index'),
+                'icon' => 'heroicon-o-ticket',
+                'active' =>
+                    request()->routeIs('tickets.index') &&
+                    !request()->hasAny(['assigned_to_id', 'watched', 'created_by_id']),
+            ],
+            [
+                'label' => __('Workload Statistics'),
+                'route' => route('workload.index'),
+                'icon' => 'heroicon-o-chart-bar',
+                'active' => request()->routeIs('workload.*'),
+            ],
+        ],
+        __('My Work') => [
+            [
+                'label' => __('Assigned to Me'),
+                'route' => route('tickets.assigned-to-me'),
+                'icon' => 'heroicon-o-user',
+                'active' => request()->routeIs('tickets.assigned-to-me') || request('assigned_to_id') == auth()->id(),
+            ],
+            [
+                'label' => __('Watched Tickets'),
+                'route' => route('tickets.watched'),
+                'icon' => 'heroicon-o-bell',
+                'active' => request()->routeIs('tickets.watched') || request()->boolean('watched'),
+            ],
+            [
+                'label' => __('Created by Me'),
+                'route' => route('tickets.created-by-me'),
+                'icon' => 'heroicon-o-pencil-square',
+                'active' => request()->routeIs('tickets.created-by-me') || request('created_by_id') == auth()->id(),
+            ],
+        ],
+    ];
+@endphp
+
 <aside class="flex h-full select-none flex-col bg-white dark:bg-slate-900" :class="sidebarOpen ? 'w-64' : 'w-16'">
-    <!-- Brand / Workspace Header with Expand/Collapse Action at TOP -->
+    <!-- Brand / Workspace Header -->
     <div
         class="flex h-16 shrink-0 items-center border-b border-gray-100 dark:border-slate-800"
         :class="sidebarOpen ? 'justify-between px-4' : 'flex-col justify-center gap-1 py-2'"
     >
-        <!-- When Open: Full Logo + Name + Collapse Button -->
         <a x-show="sidebarOpen" x-cloak href="{{ route('dashboard') }}" class="group flex min-w-0 items-center gap-2.5">
             <div
                 class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-sm font-bold text-white shadow-sm shadow-brand-500/30 transition-all group-hover:bg-brand-600"
@@ -17,11 +69,13 @@
                 >
                     {{ config('app.name', 'Ticket Tracker') }}
                 </span>
-                <span class="-mt-0.5 text-[10px] font-medium text-gray-400 dark:text-slate-500"> Workspace </span>
+                <span
+                    class="-mt-0.5 text-[10px] font-medium text-gray-400 dark:text-slate-500"
+                    >{{ __('Workspace') }}</span
+                >
             </div>
         </a>
 
-        <!-- Collapse Toggle Button (When Open) -->
         <button
             x-show="sidebarOpen"
             x-cloak
@@ -33,135 +87,47 @@
             <x-heroicon-m-chevron-double-left class="h-4 w-4" />
         </button>
 
-        <!-- When Collapsed: Prominent Expand Button right at the TOP -->
         <button
             x-show="!sidebarOpen"
             x-cloak
             type="button"
             @click="toggleSidebar()"
-            class="shadow-xs group flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200/80 bg-brand-50 text-brand-600 transition-all hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-brand-400"
+            class="group flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200/80 bg-brand-50 text-brand-600 shadow-sm transition-all hover:border-brand-200 dark:border-slate-700 dark:bg-slate-800 dark:text-brand-400"
             title="{{ __('Click to Expand Sidebar') }}"
         >
             <x-heroicon-m-chevron-double-right class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </button>
     </div>
 
-    <!-- Navigation Rail / Menu Items -->
+    <!-- Navigation Rail -->
     <nav class="flex-1 space-y-6 overflow-y-auto px-2 py-4" :class="sidebarOpen ? 'px-3' : 'px-2'">
-        <!-- Group 1: Workspace Overview -->
-        <div>
-            <span
-                x-show="sidebarOpen"
-                x-cloak
-                class="mb-1.5 block px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500"
-            >
-                {{ __('Overview') }}
-            </span>
-            <div class="space-y-1 pt-3">
-                <!-- Dashboard -->
-                <a
-                    href="{{ route('dashboard') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('dashboard') ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('Dashboard') }}"
+        @foreach ($navGroups as $groupLabel => $items)
+            <div>
+                <span
+                    x-show="sidebarOpen"
+                    x-cloak
+                    class="mb-1.5 block px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500"
                 >
-                    <x-heroicon-o-squares-2x2
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('dashboard') ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('Dashboard') }}</span>
-                </a>
-
-                <!-- Projects -->
-                <a
-                    href="{{ route('projects.index') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('projects.*') ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('Projects') }}"
-                >
-                    <x-heroicon-o-folder
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('projects.*') ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('Projects') }}</span>
-                </a>
-
-                <!-- All Tickets -->
-                <a
-                    href="{{ route('tickets.index') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('tickets.index') && !request()->hasAny(['assigned_to_id', 'watched', 'created_by_id']) ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('All Tickets') }}"
-                >
-                    <x-heroicon-o-ticket
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('tickets.index') && !request()->hasAny(['assigned_to_id', 'watched', 'created_by_id']) ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('All Tickets') }}</span>
-                </a>
-
-                <!-- Workload Statistics -->
-                <a
-                    href="{{ route('workload.index') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('workload.*') ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('Workload Statistics') }}"
-                >
-                    <x-heroicon-o-chart-bar
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('workload.*') ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('Workload Statistics') }}</span>
-                </a>
+                    {{ $groupLabel }}
+                </span>
+                <div class="space-y-1 pt-3">
+                    @foreach ($items as $item)
+                        <a
+                            href="{{ $item['route'] }}"
+                            class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ $item['active'] ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
+                            :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
+                            title="{{ $item['label'] }}"
+                        >
+                            <x-dynamic-component
+                                :component="$item['icon']"
+                                class="w-5 h-5 shrink-0 {{ $item['active'] ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
+                            />
+                            <span x-show="sidebarOpen" x-cloak class="truncate">{{ $item['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
             </div>
-        </div>
-
-        <!-- Group 2: My Work -->
-        <div>
-            <span
-                x-show="sidebarOpen"
-                x-cloak
-                class="mb-1.5 block px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500"
-            >
-                {{ __('My Work') }}
-            </span>
-            <div class="space-y-1 pt-3">
-                <!-- Assigned to Me -->
-                <a
-                    href="{{ route('tickets.assigned-to-me') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('tickets.assigned-to-me') || request('assigned_to_id') == auth()->id() ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('Assigned to Me') }}"
-                >
-                    <x-heroicon-o-user
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('tickets.assigned-to-me') || request('assigned_to_id') == auth()->id() ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('Assigned to Me') }}</span>
-                </a>
-
-                <!-- Watched Tickets -->
-                <a
-                    href="{{ route('tickets.watched') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('tickets.watched') || request()->boolean('watched') ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('Watched Tickets') }}"
-                >
-                    <x-heroicon-o-bell
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('tickets.watched') || request()->boolean('watched') ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('Watched Tickets') }}</span>
-                </a>
-
-                <!-- Created by Me -->
-                <a
-                    href="{{ route('tickets.created-by-me') }}"
-                    class="flex items-center gap-3 py-2 text-xs font-semibold rounded-xl transition-colors {{ request()->routeIs('tickets.created-by-me') || request('created_by_id') == auth()->id() ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white' }}"
-                    :class="sidebarOpen ? 'px-3' : 'justify-center px-0'"
-                    title="{{ __('Created by Me') }}"
-                >
-                    <x-heroicon-o-pencil-square
-                        class="w-5 h-5 shrink-0 {{ request()->routeIs('tickets.created-by-me') || request('created_by_id') == auth()->id() ? 'text-brand-600 dark:text-brand-400' : 'text-gray-400 dark:text-slate-500' }}"
-                    />
-                    <span x-show="sidebarOpen" x-cloak class="truncate">{{ __('Created by Me') }}</span>
-                </a>
-            </div>
-        </div>
+        @endforeach
     </nav>
 
     <!-- User Profile & Footer -->
@@ -169,7 +135,6 @@
         class="shrink-0 border-t border-gray-100 bg-gray-50/50 dark:border-slate-800 dark:bg-slate-900/60"
         :class="sidebarOpen ? 'p-3' : 'p-2 flex justify-center'"
     >
-        <!-- Expanded Profile -->
         <div
             x-show="sidebarOpen"
             x-cloak
@@ -211,11 +176,10 @@
             </div>
         </div>
 
-        <!-- Collapsed Mini Avatar with Dropdown / Logout -->
         <div x-show="!sidebarOpen" x-cloak class="group relative">
             <a
                 href="{{ route('profile.edit') }}"
-                class="shadow-xs flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 ring-2 ring-white transition-all hover:ring-brand-300 dark:bg-brand-500/20 dark:text-brand-400 dark:ring-slate-800"
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 shadow-sm ring-2 ring-white transition-all hover:ring-brand-300 dark:bg-brand-500/20 dark:text-brand-400 dark:ring-slate-800"
                 title="{{ Auth::user()->name }} ({{ ucfirst(Auth::user()->role) }})"
             >
                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}

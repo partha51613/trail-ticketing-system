@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TicketPriority;
 use App\Models\Ticket;
 use App\Models\TicketActivityLog;
 use Illuminate\Http\Request;
@@ -13,53 +14,47 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // 1. Metric Stats Cards (for active projects)
-        $assignedCount = Ticket::whereHas('project', fn ($p) => $p->where('status', '!=', 'closed'))
+        // 1. Metric Stats Cards (for open tickets in active projects)
+        $assignedCount = Ticket::openInActiveProjects()
             ->where('assigned_to_id', $user->id)
-            ->where('status', '!=', 'closed')
             ->count();
 
-        $createdCount = Ticket::whereHas('project', fn ($p) => $p->where('status', '!=', 'closed'))
+        $createdCount = Ticket::openInActiveProjects()
             ->where('created_by_id', $user->id)
-            ->where('status', '!=', 'closed')
             ->count();
 
-        $watchedCount = Ticket::whereHas('project', fn ($p) => $p->where('status', '!=', 'closed'))
-            ->whereHas('watchers', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
-            })->where('status', '!=', 'closed')->count();
+        $watchedCount = Ticket::openInActiveProjects()
+            ->whereHas('watchers', fn ($query) => $query->where('user_id', $user->id))
+            ->count();
 
-        // Urgent / High priority requiring attention
-        $urgentQuery = Ticket::whereHas('project', fn ($p) => $p->where('status', '!=', 'closed'))
-            ->where('status', '!=', 'closed')
-            ->whereIn('priority', ['urgent', 'high']);
+        $urgentQuery = Ticket::openInActiveProjects()
+            ->whereIn('priority', [TicketPriority::Urgent->value, TicketPriority::High->value]);
 
-        if ($user->role !== 'admin') {
+        if (! $user->isAdmin()) {
             $urgentQuery->where(function ($query) use ($user) {
                 $query->where('assigned_to_id', $user->id)
                     ->orWhere('created_by_id', $user->id)
-                    ->orWhereHas('project.managers', function ($managerQuery) use ($user) {
-                        $managerQuery->where('users.id', $user->id);
-                    });
+                    ->orWhereHas('project.managers', fn ($m) => $m->where('users.id', $user->id));
             });
         }
         $urgentCount = $urgentQuery->count();
 
-        // 2. High Priority / Needs Attention Tickets (Assigned or Managed)
-        $attentionTicketsQuery = Ticket::whereHas('project', fn ($p) => $p->where('status', '!=', 'closed'))
-            ->with(['project', 'assignedTo', 'creator'])
-            ->where('status', '!=', 'closed');
+        // 2. High Priority / Needs Attention Tickets
+        $attentionTicketsQuery = Ticket::openInActiveProjects()
+            ->with(['project', 'assignedTo', 'creator']);
 
-        if ($user->role === 'admin') {
-            // Admins see high priority tickets across all projects
-            $attentionTicketsQuery->whereIn('priority', ['urgent', 'high', 'medium']);
+        if ($user->isAdmin()) {
+            $attentionTicketsQuery->whereIn('priority', [
+                TicketPriority::Urgent->value,
+                TicketPriority::High->value,
+                TicketPriority::Medium->value,
+            ]);
         } else {
             $attentionTicketsQuery->where(function ($query) use ($user) {
                 $query->where('assigned_to_id', $user->id)
                     ->orWhere(function ($pmQuery) use ($user) {
-                        $pmQuery->whereHas('project.managers', function ($m) use ($user) {
-                            $m->where('users.id', $user->id);
-                        })->whereIn('priority', ['urgent', 'high']);
+                        $pmQuery->whereHas('project.managers', fn ($m) => $m->where('users.id', $user->id))
+                            ->whereIn('priority', [TicketPriority::Urgent->value, TicketPriority::High->value]);
                     });
             });
         }
@@ -76,25 +71,22 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        // 3. Recent Activity Logs (Tickets user is involved with or all if admin)
+        // 3. Recent Activity Logs
         $activityLogsQuery = TicketActivityLog::with(['ticket.project', 'user'])
             ->whereHas('ticket')
             ->latest();
 
-        if ($user->role !== 'admin') {
+        if (! $user->isAdmin()) {
             $activityLogsQuery->whereHas('ticket', function ($query) use ($user) {
                 $query->where('assigned_to_id', $user->id)
                     ->orWhere('created_by_id', $user->id)
-                    ->orWhereHas('watchers', function ($w) use ($user) {
-                        $w->where('user_id', $user->id);
-                    })
-                    ->orWhereHas('project.managers', function ($m) use ($user) {
-                        $m->where('users.id', $user->id);
-                    });
+                    ->orWhereHas('watchers', fn ($w) => $w->where('user_id', $user->id))
+                    ->orWhereHas('project.managers', fn ($m) => $m->where('users.id', $user->id));
             });
         }
 
         $recentActivities = $activityLogsQuery->limit(8)->get();
+        TicketActivityLog::preloadLookups($recentActivities);
 
         return view('dashboard', [
             'assignedCount' => $assignedCount,

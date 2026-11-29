@@ -36,7 +36,7 @@ class TicketPolicy
      */
     public function update(User $user, Ticket $ticket): bool
     {
-        if ($ticket->trashed() || $ticket->status === 'closed') {
+        if ($ticket->trashed() || $ticket->isClosed()) {
             return false;
         }
 
@@ -44,7 +44,7 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->role === 'admin') {
+        if ($user->isAdmin()) {
             return true;
         }
 
@@ -59,7 +59,7 @@ class TicketPolicy
      */
     public function reassign(User $user, Ticket $ticket): bool
     {
-        if ($ticket->trashed() || $ticket->status === 'closed') {
+        if ($ticket->trashed() || $ticket->isClosed()) {
             return false;
         }
 
@@ -67,7 +67,7 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->role === 'admin') {
+        if ($user->isAdmin()) {
             return true;
         }
 
@@ -84,7 +84,7 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->role === 'admin') {
+        if ($user->isAdmin()) {
             return true;
         }
 
@@ -102,8 +102,8 @@ class TicketPolicy
             return false;
         }
 
-        if ($ticket->status === 'closed') {
-            if ($user->role === 'admin') {
+        if ($ticket->isClosed()) {
+            if ($user->isAdmin()) {
                 return true;
             }
 
@@ -123,7 +123,7 @@ class TicketPolicy
      */
     public function delete(User $user, Ticket $ticket): bool
     {
-        if ($user->role === 'admin') {
+        if ($user->isAdmin()) {
             return true;
         }
 
@@ -138,7 +138,7 @@ class TicketPolicy
      */
     public function restore(User $user, Ticket $ticket): bool
     {
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 
     /**
@@ -146,6 +146,6 @@ class TicketPolicy
      */
     public function forceDelete(User $user, Ticket $ticket): bool
     {
-        return $user->role === 'admin';
+        return $user->isAdmin();
     }
 }

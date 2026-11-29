@@ -1,38 +1,10 @@
-<!-- Modern Project Confirmation Modal (Custom Theme Replacement for Browser Alerts) -->
 <div
-    x-data="{
-    open: false,
-    title: '',
-    message: '',
-    confirmText: 'Confirm',
-    cancelText: 'Cancel',
-    isDanger: true,
-    formToSubmit: null,
-    callback: null,
-    showConfirm(options) {
-        this.title = options.title || '{{ __('Confirm Action') }}';
-        this.message = options.message || '{{ __('Are you sure you want to proceed?') }}';
-        this.confirmText = options.confirmText || '{{ __('Confirm') }}';
-        this.cancelText = options.cancelText || '{{ __('Cancel') }}';
-        this.isDanger = options.isDanger !== undefined ? options.isDanger : true;
-        this.formToSubmit = options.form || null;
-        this.callback = options.onConfirm || null;
-        this.open = true;
-    },
-    confirmAction() {
-        this.open = false;
-        if (this.formToSubmit) {
-            if (typeof this.formToSubmit === 'string') {
-                const el = document.getElementById(this.formToSubmit);
-                if (el) el.submit();
-            } else if (this.formToSubmit instanceof HTMLFormElement) {
-                this.formToSubmit.submit();
-            }
-        } else if (this.callback) {
-            this.callback();
-        }
-    }
-}"
+    x-data="confirmModal({
+        title: '{{ __('Confirm Action') }}',
+        message: '{{ __('Are you sure you want to proceed?') }}',
+        confirmText: '{{ __('Confirm') }}',
+        cancelText: '{{ __('Cancel') }}',
+    })"
     @open-confirm-modal.window="showConfirm($event.detail)"
     x-show="open"
     x-cloak
@@ -78,13 +50,13 @@
             <button
                 type="button"
                 @click="open = false"
-                class="shadow-2xs flex-1 rounded-xl border border-gray-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition-all hover:border-gray-300 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
+                class="btn-secondary flex-1 py-2 text-xs"
                 x-text="cancelText"
             ></button>
             <button
                 type="button"
                 @click="confirmAction()"
-                class="shadow-xs flex-1 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition-all"
+                class="flex-1 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all"
                 :class="isDanger
                     ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20'
                     : 'bg-brand-500 hover:bg-brand-600 shadow-brand-500/20'"

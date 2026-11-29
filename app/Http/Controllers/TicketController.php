@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
 use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\TransitionTicketStatusRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Models\Project;
 use App\Models\Ticket;
+use App\Models\TicketActivityLog;
 use App\Models\User;
 use App\Services\AttachmentService;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TicketController extends Controller
@@ -129,6 +133,7 @@ class TicketController extends Controller
     public function show(Request $request, Ticket $ticket)
     {
         $ticket->load(['creator', 'assignedTo', 'project', 'comments.user', 'comments.attachments', 'watchers', 'activityLogs.user', 'attachments']);
+        TicketActivityLog::preloadLookups($ticket->activityLogs);
 
         // Merge comments and activity logs into a unified chronological stream
         $commentsStream = $ticket->comments->map(fn ($comment) => [
@@ -270,7 +275,7 @@ class TicketController extends Controller
 
             if ($request->filled('comment')) {
                 $commentBody = $request->comment;
-                if ($request->status === 'blocked') {
+                if ($request->status === TicketStatus::Blocked->value) {
                     $commentBody = 'Blocked: '.ltrim($commentBody);
                 }
                 $ticket->comments()->create([
@@ -285,7 +290,7 @@ class TicketController extends Controller
                 'success' => true,
                 'message' => 'Ticket status updated successfully',
                 'status' => $ticket->status,
-                'formatted_status' => ucfirst(str_replace('_', ' ', $ticket->status)),
+                'formatted_status' => $ticket->statusEnum()?->label() ?? ucfirst(str_replace('_', ' ', $ticket->status)),
             ]);
         }
 
@@ -310,7 +315,7 @@ class TicketController extends Controller
         $this->authorize('update', $ticket);
 
         $validated = $request->validate([
-            'priority' => ['required', 'string', 'in:low,medium,high,urgent'],
+            'priority' => ['required', 'string', Rule::enum(TicketPriority::class)],
         ]);
 
         $ticket->update([

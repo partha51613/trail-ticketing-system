@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\ProjectStatus;
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
 use App\Observers\TicketObserver;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -83,9 +86,24 @@ class Ticket extends Model
         });
     }
 
+    public function isClosed(): bool
+    {
+        return $this->status === TicketStatus::Closed->value;
+    }
+
+    public function statusEnum(): ?TicketStatus
+    {
+        return TicketStatus::tryFrom((string) $this->status);
+    }
+
+    public function priorityEnum(): ?TicketPriority
+    {
+        return TicketPriority::tryFrom((string) $this->priority);
+    }
+
     public function isOverdue(): bool
     {
-        if (! $this->due_date || $this->status === 'closed') {
+        if (! $this->due_date || $this->isClosed()) {
             return false;
         }
 
@@ -188,14 +206,25 @@ class Ticket extends Model
     }
 
     /**
+     * Scope a query to non-closed tickets belonging to non-deleted, non-closed projects.
+     */
+    public function scopeOpenInActiveProjects($query)
+    {
+        return $query->where('status', '!=', TicketStatus::Closed->value)
+            ->whereHas('project', function ($p) {
+                $p->withoutTrashed()->where('status', '!=', ProjectStatus::Closed->value);
+            });
+    }
+
+    /**
      * Scope a query to filter tickets by status tab ('active', 'closed', 'deleted').
      */
     public function scopeForTab($query, string $tab)
     {
         return match ($tab) {
-            'closed' => $query->where('status', 'closed'),
+            'closed' => $query->where('status', TicketStatus::Closed->value),
             'deleted' => $query->onlyTrashed(),
-            default => $query->where('status', '!=', 'closed'),
+            default => $query->where('status', '!=', TicketStatus::Closed->value),
         };
     }
 
