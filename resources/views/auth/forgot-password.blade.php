@@ -10,9 +10,7 @@
                 <a href="{{ route('login') }}" class="group flex items-center gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 p-[1px] shadow-lg shadow-orange-500/25 group-hover:scale-105 transition-transform">
                         <div class="w-full h-full bg-slate-950/90 rounded-[15px] flex items-center justify-center backdrop-blur-sm">
-                            <svg class="w-6 h-6 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="3 11 22 2 13 21 11 13 3 11" fill="currentColor" fill-opacity="0.15"></polygon>
-                            </svg>
+                            <x-heroicon-o-paper-airplane class="w-6 h-6 text-orange-400 -rotate-45" />
                         </div>
                     </div>
                 </a>
@@ -39,9 +37,7 @@
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                                </svg>
+                                <x-heroicon-o-at-symbol class="w-4 h-4" />
                             </div>
                             <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
                                 placeholder="name@company.com"
@@ -53,18 +49,14 @@
                     <!-- Submit Button -->
                     <button type="submit"
                         class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-bold text-sm tracking-wide shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
+                        <x-heroicon-o-envelope class="w-4 h-4" />
                         <span>{{ __('Email Password Reset Link') }}</span>
                     </button>
 
                     <!-- Back to Login -->
                     <div class="pt-3 text-center border-t border-slate-800/80">
                         <a href="{{ route('login') }}" class="text-xs font-semibold text-slate-400 hover:text-orange-400 transition-colors inline-flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
+                            <x-heroicon-o-arrow-left class="w-3.5 h-3.5" />
                             <span>{{ __('Back to login') }}</span>
                         </a>
                     </div>

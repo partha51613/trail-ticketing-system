@@ -10,9 +10,7 @@
                 <a href="{{ route('login') }}" class="group flex items-center gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 p-[1px] shadow-lg shadow-orange-500/25 group-hover:scale-105 transition-transform">
                         <div class="w-full h-full bg-slate-950/90 rounded-[15px] flex items-center justify-center backdrop-blur-sm">
-                            <svg class="w-6 h-6 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="3 11 22 2 13 21 11 13 3 11" fill="currentColor" fill-opacity="0.15"></polygon>
-                            </svg>
+                            <x-heroicon-o-paper-airplane class="w-6 h-6 text-orange-400 -rotate-45" />
                         </div>
                     </div>
                 </a>
