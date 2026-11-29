@@ -1,4 +1,4 @@
-@props([
+@props ([
     'name',
     'label' => null,
     'id' => null,
@@ -19,14 +19,17 @@
 
 <div class="{{ $wrapperClass }}">
     @if ($label || $hint)
-        <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="mb-1.5 flex items-center justify-between gap-2">
             @if ($label)
-                <x-input-label :for="$fieldId" :value="$label"
-                    class="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-slate-300" />
+                <x-input-label
+                    :for="$fieldId"
+                    :value="$label"
+                    class="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-slate-300"
+                />
             @endif
 
             @if ($hint)
-                <span class="text-[10px] text-gray-400 dark:text-slate-500 font-medium">{{ $hint }}</span>
+                <span class="text-[10px] font-medium text-gray-400 dark:text-slate-500">{{ $hint }}</span>
             @endif
         </div>
     @endif
@@ -35,10 +38,15 @@
         id="{{ $fieldId }}"
         name="{{ $name }}"
         rows="{{ $rows }}"
-        @required($required)
-        @disabled($disabled)
-        {{ $attributes->merge(['class' => "input-field leading-relaxed {$errorClass}"]) }}
-    >{{ $resolvedValue }}</textarea>
+        @required ($required)
+        @disabled ($disabled)
+        {{
+            $attributes->merge([
+                'class' => "input-field leading-relaxed {$errorClass}",
+            ])
+        }}
+        >{{ $resolvedValue }}</textarea
+    >
 
     <x-input-error class="mt-1.5" :messages="$errors->get($name)" />
 </div>

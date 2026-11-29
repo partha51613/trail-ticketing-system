@@ -53,7 +53,7 @@ export default function fileCollector(config = {}) {
         syncFilesToInput() {
             if (this.$refs.actualFileInput) {
                 const dt = new DataTransfer();
-                this.selectedFiles.forEach(item => dt.items.add(item.file));
+                this.selectedFiles.forEach((item) => dt.items.add(item.file));
                 this.$refs.actualFileInput.files = dt.files;
             }
         },
@@ -64,6 +64,6 @@ export default function fileCollector(config = {}) {
             const sizes = ['B', 'KB', 'MB', 'GB'];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
             return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-        }
+        },
     };
 }

@@ -78,6 +78,6 @@ export default function ticketFilter(config = {}) {
                 this.direction = 'asc';
             }
             this.applyFilters();
-        }
+        },
     };
 }
