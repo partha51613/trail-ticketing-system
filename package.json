@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "describe": "git describe --tags --abbrev=0 > version.txt",
         "dev": "vite",
         "format": "prettier --write \"resources/{views,js,css}/**/*.{blade.php,js,css}\"",
         "format:check": "prettier --check \"resources/{views,js,css}/**/*.{blade.php,js,css}\""

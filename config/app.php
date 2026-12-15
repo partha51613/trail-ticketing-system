@@ -123,4 +123,15 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Reads the tagged release version from version.txt in the project root.
+    |
+    */
+
+    'version' => trim(@file_get_contents(base_path('version.txt')) ?: 'dev'),
+
 ];

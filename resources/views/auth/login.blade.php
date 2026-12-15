@@ -3,7 +3,7 @@
         @include ('auth.partials.login-hero')
 
         <!-- Right Column: Dark Login Interface -->
-        <div class="xl:p-18 flex w-full flex-col justify-between bg-slate-950 p-6 sm:p-12 lg:w-[46%] lg:p-14">
+        <div class="flex w-full flex-col justify-between bg-slate-950 p-6 sm:p-12 lg:w-[46%] lg:p-14 xl:p-20">
             <!-- Mobile Brand Bar -->
             <div class="mb-8 flex items-center justify-between border-b border-slate-800 pb-4 lg:hidden">
                 <div class="flex items-center gap-3">
@@ -12,7 +12,7 @@
                     >
                         <x-heroicon-o-paper-airplane class="h-5 w-5 -rotate-45 text-white" />
                     </div>
-                    <span class="text-lg font-extrabold tracking-wider text-white">TRAIL</span>
+                  
                 </div>
                 <span
                     class="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400"
@@ -150,6 +150,7 @@
                 class="mt-8 flex items-center justify-between border-t border-slate-900 pt-6 text-[11px] text-slate-500"
             >
                 <span>&copy; {{ date('Y') }} TRAIL Engine.</span>
+                <span class="font-mono text-slate-400">{{ config('app.version') }}</span>
             </div>
         </div>
     </div>
